@@ -7,10 +7,11 @@ const paths = {
   plus: 'M12 5v14M5 12h14', money: 'M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6',
   book: 'M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2zm0 0v15',
   bell: 'M18 8a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8m-8 12a2 2 0 0 0 4 0',
+  bellSolid: 'M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm6-6v-5a6 6 0 0 0-4.5-5.81V4a1.5 1.5 0 1 0-3 0v1.19A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2Z',
   cloud: 'M7 19h11a4 4 0 0 0 0-8h-1a6 6 0 1 0-10 8z',
   moon: 'M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3z',
   sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2 M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10z',
-  settings: 'M9 3h6l.5 3 2 .9 2.8-1 2.2 3.8-2.3 2 .1 2.1 2 2-2.2 3.8-2.9-1-1.8 1-.5 2.4h-6l-.5-2.4-1.8-1-2.9 1-2.2-3.8 2-2 .1-2.1-2.3-2L3.5 6l2.8 1 2-.9z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  settings: 'M19.43 12.98c.04-.32.07-.65.07-.98s-.03-.66-.08-.98l2.12-1.66-2-3.46-2.49 1a7.32 7.32 0 0 0-1.69-.98L15 3h-6l-.36 2.92a7.32 7.32 0 0 0-1.69.98l-2.49-1-2 3.46 2.12 1.66a6.37 6.37 0 0 0 0 1.96l-2.12 1.66 2 3.46 2.49-1c.52.4 1.09.73 1.69.98L9 21h6l.36-2.92c.6-.25 1.17-.58 1.69-.98l2.49 1 2-3.46-2.11-1.66ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z',
   arrow: 'm6 18 12-12M9 6h9v9', chevron: 'm9 6 6 6-6 6', check: 'm5 12 4 4L19 6',
   gauge: 'M4 17a9 9 0 1 1 16 0m-8-3 4-5', fuel: 'M4 21V4h9v17M2 21h13M6 7h5v5H6zm7 8h2a2 2 0 0 1 2 2v1a2 2 0 0 0 4 0V9l-4-4',
   temp: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z', alert: 'M10.3 4.6 2.7 18a1.5 1.5 0 0 0 1.3 2h16a1.5 1.5 0 0 0 1.3-2L13.7 4.6a2 2 0 0 0-3.4 0zM12 9v4m0 3h.01',
@@ -24,7 +25,8 @@ const paths = {
 }
 type IconName = keyof typeof paths
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
-  return <svg aria-hidden="true" width={size} height={size} className="shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>
+  const solid = name === 'bellSolid' || name === 'settings'
+  return <svg aria-hidden="true" width={size} height={size} className="shrink-0" viewBox="0 0 24 24" fill={solid ? 'currentColor' : 'none'} stroke={solid ? 'none' : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path fillRule={solid ? 'evenodd' : undefined} d={paths[name]} /></svg>
 }
 
 const num = (n: number) => new Intl.NumberFormat('pt-BR').format(n)
@@ -114,7 +116,7 @@ function SectionTitle({ icon, children }: { icon: IconName; children: ReactNode 
 }
 
 type Page = 'Início' | 'Plano' | 'Custos' | 'Manual' | 'Peças'
-type Modal = 'odo' | 'new' | 'entry' | 'alerts' | 'cloud' | 'vehicle'
+type Modal = 'odo' | 'new' | 'entry' | 'alerts' | 'settings' | 'cloud' | 'vehicle'
 const baseVehicle = { title: 'Cult 1.4 8V Flex Dualogic', year: '2013/2014', color: 'Vermelho Rosso Passione', plate: 'FT-50013', photo: '', tech: 'Motor 1.4 8V Flex • Câmbio Dualogic' }
 const navigation: { label: Page | '+'; icon: IconName }[] = [
   { label: 'Início', icon: 'home' }, { label: 'Plano', icon: 'calendar' }, { label: '+', icon: 'plus' }, { label: 'Custos', icon: 'money' }, { label: 'Manual', icon: 'book' },
@@ -149,6 +151,8 @@ export default function App() {
     if (modal && el && !el.open) {
       previousFocus.current = document.activeElement as HTMLElement
       el.showModal()
+    } else if (modal === 'settings' || modal === 'cloud' || modal === 'vehicle') {
+      el?.querySelector<HTMLElement>('#sheet-title')?.focus()
     } else if (!modal && el?.open) {
       el.close()
       previousFocus.current?.focus()
@@ -206,24 +210,28 @@ export default function App() {
     setModal(null)
     setNotice('Registro salvo nesta sessão.')
   }
-  const toolButton = (label: string, icon: IconName, action: () => void, color = '', badge = false) =>
-    <button key={label} aria-label={label} aria-pressed={icon === 'sun' || icon === 'moon' ? dark : undefined} onClick={action} className={`relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] ${color || muted}`}><Icon name={icon} size={18} />{badge && overdue > 0 && <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full border-2 border-[var(--card)] bg-[#df0718] px-0.5 text-xs leading-4 font-bold text-white">{overdue}</span>}</button>
+  const settingsLinks: { label: string; detail: string; icon: IconName; action: () => void }[] = [
+    { label: 'Dados do veículo', detail: 'Modelo, placa, foto e dados técnicos', icon: 'car', action: () => setModal('vehicle') },
+    { label: 'Calendário de revisões', detail: 'Abrir o plano de manutenção', icon: 'calendar', action: () => go('Plano') },
+    { label: 'Armazenamento da sessão', detail: 'Ver onde os registros são mantidos', icon: 'cloud', action: () => setModal('cloud') },
+  ]
+  const headerAction = 'relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-[var(--soft)]'
 
   return (
     <div className={`relative mx-auto flex h-dvh w-full max-w-[460px] flex-col bg-[var(--bg)] font-sans text-[var(--ink)] shadow-[0_0_80px_#0005] ${dark ? '[color-scheme:dark] [--bg:#151517] [--card:#1f2023] [--soft:#28292d] [--track:#35363a] [--line:#3a3b40] [--ink:#f7f7fa] [--muted:#b8bac6] [--red:#ff6975] [--green:#54dfaa] [--amber:#ffbf61] [--blue:#6ac9ff]' : '[color-scheme:light] [--bg:#f5f5f6] [--card:#fff] [--soft:#f3f3f4] [--track:#ececee] [--line:#dedee2] [--ink:#111217] [--muted:#575a69] [--red:#c70016] [--green:#007b57] [--amber:#925500] [--blue:#006d9f]'}`}>
       <header className="z-10 shrink-0 border-b border-[var(--line)] bg-[var(--bg)] px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 sm:px-5">
-        <div className="flex items-center gap-4 px-1 py-1.5">
-          <span aria-hidden="true" className="grid size-[clamp(60px,18vw,74px)] shrink-0 place-items-center rounded-full bg-[#ee0000] pr-0.5 text-[27px] leading-none font-extrabold tracking-[-.055em] text-white italic shadow-[0_4px_14px_#0003]">500</span>
-          <h1 className="text-[clamp(28px,8.5vw,36px)] leading-[1.02] font-extrabold tracking-[-.04em]">
+        <div className="flex items-center gap-2 py-1.5 min-[360px]:gap-3">
+          <span aria-hidden="true" className="grid size-[clamp(52px,15.5vw,70px)] shrink-0 place-items-center rounded-full bg-[#ee0000] pr-0.5 text-[25px] leading-none font-extrabold tracking-[-.055em] text-white italic shadow-[0_4px_14px_#0003]">500</span>
+          <h1 className="text-[clamp(26px,7.8vw,34px)] leading-[1.02] font-extrabold tracking-[-.04em]">
             Meu <span className={`mt-1 block ${dark ? 'text-[var(--red)]' : 'text-[#e60000]'}`}>Fiat 500</span>
           </h1>
-        </div>
-        <div className="mt-3 flex items-center justify-between gap-1.5">
-          {toolButton('Lembretes', 'bell', () => setModal('alerts'), '', true)}
-          {toolButton('Armazenamento da sessão', 'cloud', () => setModal('cloud'), 'text-[var(--blue)]')}
-          {toolButton('Calendário de revisões', 'calendar', () => go('Plano'), 'text-[var(--blue)]')}
-          {toolButton(dark ? 'Ativar tema claro' : 'Ativar tema escuro', dark ? 'sun' : 'moon', () => setDark(!dark), dark ? 'text-[#eecb66]' : 'text-[#5144d5]')}
-          {toolButton('Editar dados do veículo', 'settings', () => setModal('vehicle'))}
+          <div className="ml-auto flex shrink-0 items-center min-[360px]:gap-1">
+            <button type="button" aria-label={overdue ? `Notificações: ${overdue} lembretes vencidos` : 'Notificações'} aria-haspopup="dialog" onClick={() => setModal('alerts')} className={headerAction}>
+              <Icon name="bellSolid" size={25} />
+              {overdue > 0 && <span aria-hidden="true" className="absolute top-0.5 right-0 grid min-w-5 place-items-center rounded-full border-2 border-[var(--bg)] bg-[#df0718] px-0.5 text-xs leading-4 font-bold text-white">{overdue}</span>}
+            </button>
+            <button type="button" aria-label="Configurações" aria-haspopup="dialog" onClick={() => setModal('settings')} className={headerAction}><Icon name="settings" size={26} /></button>
+          </div>
         </div>
       </header>
       <main ref={scroll} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pt-4 pb-10 sm:px-5">
@@ -321,7 +329,17 @@ export default function App() {
       {notice && <div role="status" className="absolute right-4 bottom-[85px] left-4 z-20 rounded-xl bg-[#26262c] px-4 py-3 text-center text-sm font-semibold text-white shadow-lg">{notice}</div>}
       <dialog ref={dialog} onCancel={e => { e.preventDefault(); setModal(null) }} onClick={e => { if (e.target === e.currentTarget) setModal(null) }} aria-labelledby="sheet-title" className="fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[85dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-2xl backdrop:bg-black/55">
         {modal && <div className="p-4 pb-[max(20px,env(safe-area-inset-bottom))]">
-          <div className="mb-3 flex items-center justify-between gap-2"><h2 id="sheet-title" className="text-xl font-extrabold tracking-tight">{{ odo: 'Atualizar Odômetro', new: 'Novo cadastro', entry: draft?.id ? 'Editar registro' : `Cadastrar ${draft?.kind ?? ''}`, alerts: 'Lembretes e alertas', cloud: 'Armazenamento da sessão', vehicle: 'Meu Fiat 500' }[modal]}</h2><button aria-label="Fechar" className={`${quiet} size-11 shrink-0 px-0`} onClick={() => setModal(null)}><Icon name="close" size={20} /></button></div>
+          <div className="mb-3 flex items-center justify-between gap-2"><h2 id="sheet-title" tabIndex={-1} className="text-xl font-extrabold tracking-tight">{{ odo: 'Atualizar Odômetro', new: 'Novo cadastro', entry: draft?.id ? 'Editar registro' : `Cadastrar ${draft?.kind ?? ''}`, alerts: 'Lembretes e alertas', settings: 'Configurações', cloud: 'Armazenamento da sessão', vehicle: 'Meu Fiat 500' }[modal]}</h2><button aria-label="Fechar" className={`${quiet} size-11 shrink-0 px-0`} onClick={() => setModal(null)}><Icon name="close" size={20} /></button></div>
+          {(modal === 'cloud' || modal === 'vehicle') && <button type="button" onClick={() => setModal('settings')} className="mb-2 min-h-11 rounded-lg text-sm font-bold text-[var(--blue)]">‹ Voltar às configurações</button>}
+          {modal === 'settings' && <div className="space-y-2">
+            <button type="button" role="switch" aria-checked={dark} aria-label="Tema escuro" onClick={() => setDark(value => !value)} className={`${tile} flex min-h-11 w-full cursor-pointer items-center gap-3 p-3 text-left text-sm`}>
+              <Icon name={dark ? 'sun' : 'moon'} /><span className="min-w-0 flex-1"><strong className="block">Tema escuro</strong><span className={muted}>{dark ? 'Ativado' : 'Desativado'}</span></span>
+              <span aria-hidden="true" className={`flex h-6 w-11 shrink-0 items-center rounded-full border border-[var(--muted)] px-0.5 ${dark ? 'justify-end bg-[#c70016]' : 'bg-[var(--track)]'}`}><span className={`size-4 rounded-full ${dark ? 'bg-white' : 'bg-[var(--muted)]'}`} /></span>
+            </button>
+            {settingsLinks.map(({ label, detail, icon, action }) => <button type="button" key={label} onClick={action} className={`${tile} flex min-h-11 w-full cursor-pointer items-center gap-3 p-3 text-left text-sm`}>
+              <Icon name={icon} /><span className="min-w-0 flex-1"><strong className="block">{label}</strong><span className={muted}>{detail}</span></span><Icon name="chevron" size={16} />
+            </button>)}
+          </div>}
           {modal === 'odo' && <form className="space-y-3" onSubmit={e => { e.preventDefault(); setOdo(Number(new FormData(e.currentTarget).get('km'))); setModal(null); setNotice('Hodômetro e indicadores atualizados.') }}><Field name="km" label="Quilometragem atual (km)" type="number" value={odo} min={0} required /><p className={`text-sm ${muted}`}>Os prazos de revisão, os alertas e o custo por km são recalculados automaticamente.</p><button className={`${primary} w-full`}>Salvar hodômetro</button></form>}
           {modal === 'new' && <div className="grid grid-cols-2 gap-2">{kinds.map(k => <button className={quiet} key={k} onClick={() => newEntry(k)}>{k}</button>)}</div>}
           {modal === 'entry' && draft && <form key={draft.id || draft.kind} className="space-y-3" onSubmit={saveEntry}><Field name="name" label="Nome" value={draft.name} required /><div className="grid grid-cols-2 gap-2"><Field name="cost" label="Valor (R$)" type="number" value={draft.cost} min={0} step="0.01" /><Field name="date" label="Data" type="date" value={draft.date} required /></div>{(draft.kind === 'Abastecimento' || draft.kind === 'Serviço') && <div className="grid grid-cols-2 gap-2"><Field name="odo" label="Hodômetro (km)" type="number" value={draft.odo} min={0} />{draft.kind === 'Abastecimento' && <Field name="liters" label="Litros" type="number" value={draft.liters} min={0.01} step="0.01" required />}</div>}<Field name="note" label="Observações" value={draft.note} /><button className={`${primary} w-full`}>Salvar registro</button>{draft.id && <button type="button" className={`${quiet} w-full text-[var(--red)]`} onClick={() => { if (!window.confirm('Excluir este registro?')) return; setEntries(entries.filter(e => e.id !== draft.id)); setModal(null); setNotice('Registro excluído.') }}>Excluir registro</button>}</form>}
