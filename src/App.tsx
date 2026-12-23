@@ -212,12 +212,11 @@ export default function App() {
   return (
     <div className={`relative mx-auto flex h-dvh w-full max-w-[460px] flex-col bg-[var(--bg)] font-sans text-[var(--ink)] shadow-[0_0_80px_#0005] ${dark ? '[color-scheme:dark] [--bg:#151517] [--card:#1f2023] [--soft:#28292d] [--track:#35363a] [--line:#3a3b40] [--ink:#f7f7fa] [--muted:#b8bac6] [--red:#ff6975] [--green:#54dfaa] [--amber:#ffbf61] [--blue:#6ac9ff]' : '[color-scheme:light] [--bg:#f5f5f6] [--card:#fff] [--soft:#f3f3f4] [--track:#ececee] [--line:#dedee2] [--ink:#111217] [--muted:#575a69] [--red:#c70016] [--green:#007b57] [--amber:#925500] [--blue:#006d9f]'}`}>
       <header className="z-10 shrink-0 border-b border-[var(--line)] bg-[var(--bg)] px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 sm:px-5">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-[50px] shrink-0 place-items-center rounded-full border-[3px] border-[#2d2c30] bg-linear-to-br from-[#ff321a] to-[#c50004] text-xl font-black tracking-[-.08em] text-white shadow-[0_4px_10px_#b000002f,inset_0_0_0_1px_#fff7]">500</span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><h1 className="text-[clamp(15px,4.25vw,19px)] leading-tight font-extrabold tracking-[-.045em]">Cincoquento <span className="text-[var(--red)]">Companion</span></h1><Badge>1.4 8V</Badge></div>
-            <p className={`mt-1 text-sm leading-tight ${muted}`}>Manual do Proprietário &amp; Plano Oficial Fiat</p>
-          </div>
+        <div className="flex items-center gap-4 px-1 py-1.5">
+          <span aria-hidden="true" className="grid size-[clamp(60px,18vw,74px)] shrink-0 place-items-center rounded-full bg-[#ee0000] pr-0.5 text-[27px] leading-none font-extrabold tracking-[-.055em] text-white italic shadow-[0_4px_14px_#0003]">500</span>
+          <h1 className="text-[clamp(28px,8.5vw,36px)] leading-[1.02] font-extrabold tracking-[-.04em]">
+            Meu <span className={`mt-1 block ${dark ? 'text-[var(--red)]' : 'text-[#e60000]'}`}>Fiat 500</span>
+          </h1>
         </div>
         <div className="mt-3 flex items-center justify-between gap-1.5">
           {toolButton('Lembretes', 'bell', () => setModal('alerts'), '', true)}
