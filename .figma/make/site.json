@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Gerencie seu Fiat 500 em um só lugar, acompanhando manutenção, peças, custos, abastecimentos, documentos e informações essenciais do manual.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
