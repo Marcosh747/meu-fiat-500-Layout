@@ -6,7 +6,6 @@ const paths = {
   calendar: 'M8 3v4m8-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01',
   plus: 'M12 5v14M5 12h14', money: 'M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6',
   book: 'M12 6c-3-2-6-2-10-2v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2zm0 0v15',
-  download: 'M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5',
   bell: 'M18 8a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8m-8 12a2 2 0 0 0 4 0',
   cloud: 'M7 19h11a4 4 0 0 0 0-8h-1a6 6 0 1 0-10 8z',
   moon: 'M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3z',
@@ -115,7 +114,7 @@ function SectionTitle({ icon, children }: { icon: IconName; children: ReactNode 
 }
 
 type Page = 'Início' | 'Plano' | 'Custos' | 'Manual' | 'Peças'
-type Modal = 'odo' | 'new' | 'entry' | 'alerts' | 'cloud' | 'vehicle' | 'app'
+type Modal = 'odo' | 'new' | 'entry' | 'alerts' | 'cloud' | 'vehicle'
 const baseVehicle = { title: 'Cult 1.4 8V Flex Dualogic', year: '2013/2014', color: 'Vermelho Rosso Passione', plate: 'FT-50013', photo: '', tech: 'Motor 1.4 8V Flex • Câmbio Dualogic' }
 const navigation: { label: Page | '+'; icon: IconName }[] = [
   { label: 'Início', icon: 'home' }, { label: 'Plano', icon: 'calendar' }, { label: '+', icon: 'plus' }, { label: 'Custos', icon: 'money' }, { label: 'Manual', icon: 'book' },
@@ -221,7 +220,6 @@ export default function App() {
           </div>
         </div>
         <div className="mt-3 flex items-center justify-between gap-1.5">
-          <button onClick={() => setModal('app')} className={`${primary} bg-linear-to-br from-[#f31508] to-[#c70008] px-3 shadow-[0_5px_12px_#d1000033]`}><Icon name="download" size={16} /> APP</button>
           {toolButton('Lembretes', 'bell', () => setModal('alerts'), '', true)}
           {toolButton('Armazenamento da sessão', 'cloud', () => setModal('cloud'), 'text-[var(--blue)]')}
           {toolButton('Calendário de revisões', 'calendar', () => go('Plano'), 'text-[var(--blue)]')}
@@ -324,13 +322,12 @@ export default function App() {
       {notice && <div role="status" className="absolute right-4 bottom-[85px] left-4 z-20 rounded-xl bg-[#26262c] px-4 py-3 text-center text-sm font-semibold text-white shadow-lg">{notice}</div>}
       <dialog ref={dialog} onCancel={e => { e.preventDefault(); setModal(null) }} onClick={e => { if (e.target === e.currentTarget) setModal(null) }} aria-labelledby="sheet-title" className="fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[85dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-2xl backdrop:bg-black/55">
         {modal && <div className="p-4 pb-[max(20px,env(safe-area-inset-bottom))]">
-          <div className="mb-3 flex items-center justify-between gap-2"><h2 id="sheet-title" className="text-xl font-extrabold tracking-tight">{{ odo: 'Atualizar Odômetro', new: 'Novo cadastro', entry: draft?.id ? 'Editar registro' : `Cadastrar ${draft?.kind ?? ''}`, alerts: 'Lembretes e alertas', cloud: 'Armazenamento da sessão', vehicle: 'Meu Fiat 500', app: 'Cincoquento Companion' }[modal]}</h2><button aria-label="Fechar" className={`${quiet} size-11 shrink-0 px-0`} onClick={() => setModal(null)}><Icon name="close" size={20} /></button></div>
+          <div className="mb-3 flex items-center justify-between gap-2"><h2 id="sheet-title" className="text-xl font-extrabold tracking-tight">{{ odo: 'Atualizar Odômetro', new: 'Novo cadastro', entry: draft?.id ? 'Editar registro' : `Cadastrar ${draft?.kind ?? ''}`, alerts: 'Lembretes e alertas', cloud: 'Armazenamento da sessão', vehicle: 'Meu Fiat 500' }[modal]}</h2><button aria-label="Fechar" className={`${quiet} size-11 shrink-0 px-0`} onClick={() => setModal(null)}><Icon name="close" size={20} /></button></div>
           {modal === 'odo' && <form className="space-y-3" onSubmit={e => { e.preventDefault(); setOdo(Number(new FormData(e.currentTarget).get('km'))); setModal(null); setNotice('Hodômetro e indicadores atualizados.') }}><Field name="km" label="Quilometragem atual (km)" type="number" value={odo} min={0} required /><p className={`text-sm ${muted}`}>Os prazos de revisão, os alertas e o custo por km são recalculados automaticamente.</p><button className={`${primary} w-full`}>Salvar hodômetro</button></form>}
           {modal === 'new' && <div className="grid grid-cols-2 gap-2">{kinds.map(k => <button className={quiet} key={k} onClick={() => newEntry(k)}>{k}</button>)}</div>}
           {modal === 'entry' && draft && <form key={draft.id || draft.kind} className="space-y-3" onSubmit={saveEntry}><Field name="name" label="Nome" value={draft.name} required /><div className="grid grid-cols-2 gap-2"><Field name="cost" label="Valor (R$)" type="number" value={draft.cost} min={0} step="0.01" /><Field name="date" label="Data" type="date" value={draft.date} required /></div>{(draft.kind === 'Abastecimento' || draft.kind === 'Serviço') && <div className="grid grid-cols-2 gap-2"><Field name="odo" label="Hodômetro (km)" type="number" value={draft.odo} min={0} />{draft.kind === 'Abastecimento' && <Field name="liters" label="Litros" type="number" value={draft.liters} min={0.01} step="0.01" required />}</div>}<Field name="note" label="Observações" value={draft.note} /><button className={`${primary} w-full`}>Salvar registro</button>{draft.id && <button type="button" className={`${quiet} w-full text-[var(--red)]`} onClick={() => { if (!window.confirm('Excluir este registro?')) return; setEntries(entries.filter(e => e.id !== draft.id)); setModal(null); setNotice('Registro excluído.') }}>Excluir registro</button>}</form>}
           {modal === 'alerts' && <div className="space-y-3"><p className={`text-sm ${muted}`}>{overdue ? `${overdue} lembretes de manutenção vencidos.` : 'Nenhum lembrete de manutenção vencido.'} Os alertas aparecem nesta prévia, sem notificações do Android.</p>{entries.filter(e => e.kind === 'Lembrete').map(e => <button key={e.id} className={`${quiet} w-full justify-between`} onClick={() => { setDraft(e); setModal('entry') }}><span>{e.name}</span><span>{formatDate(e.date)}</span></button>)}<button className={`${primary} w-full`} onClick={() => go('Plano')}>Abrir plano de manutenção</button></div>}
           {modal === 'cloud' && <p className={`text-sm leading-relaxed ${muted}`}>Esta prévia não usa banco de dados. Alterações e cadastros ficam na sessão atual e são apagados ao recarregar.</p>}
-          {modal === 'app' && <p className={`text-sm leading-relaxed ${muted}`}>Prévia web adaptada para Android. Esta versão ainda não oferece um aplicativo instalável ou APK.</p>}
           {modal === 'vehicle' && <form className="space-y-3" onSubmit={e => { e.preventDefault(); const data = new FormData(e.currentTarget); setVehicle(Object.fromEntries(Object.keys(vehicle).map(k => [k, String(data.get(k) ?? '')])) as typeof vehicle); setImageFailed(false); setModal(null); setNotice('Dados do veículo atualizados.') }}><Field name="title" label="Modelo e versão" value={vehicle.title} required /><div className="grid grid-cols-2 gap-2"><Field name="year" label="Ano" value={vehicle.year} required /><Field name="plate" label="Placa / identificação" value={vehicle.plate} /></div><Field name="color" label="Cor" value={vehicle.color} /><Field name="photo" label="URL da foto" type="url" value={vehicle.photo} /><Field name="tech" label="Dados técnicos" value={vehicle.tech} /><button className={`${primary} w-full`}>Salvar veículo</button></form>}
         </div>}
       </dialog>
